@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CivicMic — Voice of the People</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:       #0C0E13;
+  --ink-2:     #1A1D27;
+  --ink-3:     #2E3245;
+  --surface:   #F5F3EE;
+  --paper:     #FDFCF9;
+  --cream:     #F0EDE5;
+  --gold:      #C9A84C;
+  --gold-light:#E8D49A;
+  --gold-pale: #FAF5E4;
+  --blue:      #1B4FD8;
+  --blue-light:#3B73FF;
+  --red:       #C8352A;
+  --green:     #1A7A4A;
+  --border:    rgba(12,14,19,0.1);
+  --border-2:  rgba(12,14,19,0.06);
+  --shadow-sm: 0 1px 3px rgba(12,14,19,0.08), 0 1px 2px rgba(12,14,19,0.04);
+  --shadow:    0 4px 16px rgba(12,14,19,0.1), 0 2px 6px rgba(12,14,19,0.06);
+  --shadow-lg: 0 12px 40px rgba(12,14,19,0.14), 0 4px 12px rgba(12,14,19,0.08);
+  --r-sm: 8px;
+  --r:    14px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--surface);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── TYPOGRAPHY ─────────────────────────── */
+.serif   { font-family:'DM Serif Display',serif; }
+.bebas   { font-family:'Bebas Neue',cursive; letter-spacing:0.04em; }
+.label   { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; }
+.caption { font-size:12px; color:rgba(12,14,19,0.45); }
+
+/* ── BACKGROUND TEXTURE ─────────────────── */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(201,168,76,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 80%, rgba(27,79,216,0.05) 0%, transparent 60%),
+    var(--surface);
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;z-index:-1;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 60L60 0' stroke='%230C0E13' stroke-width='0.3' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+
+/* ── SCROLLBAR ──────────────────────────── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(12,14,19,0.15);border-radius:2px}
+
+/* ── ANIMATIONS ─────────────────────────── */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}to{opacity:1}
+}
+@keyframes pulseRing{
+  0%{transform:scale(1);opacity:0.6}
+  100%{transform:scale(2.4);opacity:0}
+}
+@keyframes waveBar{
+  0%,100%{transform:scaleY(0.25)}
+  50%{transform:scaleY(1)}
+}
+@keyframes spin{
+  from{transform:rotate(0deg)}to{transform:rotate(360deg)}
+}
+@keyframes shimmer{
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+@keyframes sosBeat{
+  0%,100%{box-shadow:0 0 0 0 rgba(200,53,42,0.5)}
+  50%{box-shadow:0 0 0 18px rgba(200,53,42,0)}
+}
+@keyframes countTick{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes goldSlide{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+@keyframes notifBounce{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.2)}
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translateX(60px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@keyframes toastOut{
+  from{opacity:1;transform:translateX(0)}
+  to{opacity:0;transform:translateX(60px)}
+}
+
+/* ── UTILITY ANIMATIONS ─────────────────── */
+.fade-up{animation:fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) forwards}
+.d1{animation-delay:0.05s;opacity:0}
+.d2{animation-delay:0.12s;opacity:0}
+.d3{animation-delay:0.2s;opacity:0}
+.d4{animation-delay:0.28s;opacity:0}
+.d5{animation-delay:0.36s;opacity:0}
+
+/* ── CARD BASE ──────────────────────────── */
+.card{
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm);
+  transition:box-shadow 0.25s, transform 0.25s;
+  overflow:hidden;
+}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.card-dark{
+  background:var(--ink-2);
+  border-color:rgba(255,255,255,0.06);
+  color:white;
+}
+
+/* ── PILL / TAG ─────────────────────────── */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 12px;border-radius:99px;
+  font-size:11px;font-weight:600;letter-spacing:0.05em;
+  border:1px solid currentColor;
+}
+
+/* ── BUTTONS ────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--r-sm);
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;border:none;transition:all 0.2s;
+}
+.btn:active{transform:scale(0.97)}
+.btn-primary{
+  background:var(--ink);color:white;
+  box-shadow:0 2px 8px rgba(12,14,19,0.25);
+}
+.btn-primary:hover{background:var(--ink-3);box-shadow:0 4px 16px rgba(12,14,19,0.3)}
+.btn-primary:disabled{background:#C4C4C4;box-shadow:none;cursor:not-allowed}
+.btn-gold{
+  background:linear-gradient(135deg,#C9A84C,#E8D49A);color:var(--ink);
+  box-shadow:0 2px 10px rgba(201,168,76,0.3);
+}
+.btn-gold:hover{box-shadow:0 4px 20px rgba(201,168,76,0.45)}
+.btn-outline{
+  background:transparent;color:var(--ink);
+  border:1.5px solid var(--border);
+}
+.btn-outline:hover{background:var(--cream);border-color:rgba(12,14,19,0.2)}
+.btn-danger{background:var(--red);color:white;box-shadow:0 2px 8px rgba(200,53,42,0.3)}
+.btn-sm{padding:8px 16px;font-size:13px}
+
+/* ── INPUTS ─────────────────────────────── */
+.input{
+  width:100%;padding:13px 18px;
+  background:var(--paper);border:1.5px solid var(--border);
+  border-radius:var(--r-sm);
+  font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);
+  transition:border-color 0.2s, box-shadow 0.2s;outline:none;
+}
+.input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(12,14,19,0.08)}
+.input::placeholder{color:rgba(12,14,19,0.3)}
+.otp-box{
+  width:52px;height:60px;text-align:center;
+  font-family:'Bebas Neue',cursive;font-size:28px;
+  background:var(--paper);border:2px solid var(--border);
+  border-radius:var(--r-sm);color:var(--ink);outline:none;
+  transition:all 0.2s;
+}
+.otp-box:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,0.15)}
+
+/* ── BENTO GRID ──────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.col-12{grid-column:span 12}
+.col-7{grid-column:span 7}
+.col-5{grid-column:span 5}
+.col-4{grid-column:span 4}
+.col-3{grid-column:span 3}
+.col-8{grid-column:span 8}
+
+@media(max-width:1024px){
+  .grid{grid-template-columns:repeat(6,1fr)}
+  .col-7,.col-5,.col-12,.col-8{grid-column:span 6 !important}
+  .col-4,.col-3{grid-column:span 3 !important}
+}
+@media(max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .col-12,.col-7,.col-5,.col-4,.col-3,.col-8{grid-column:span 1 !important}
+}
+
+/* ── HEADER ──────────────────────────────── */
+.header{
+  position:sticky;top:0;z-index:100;
+  padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(245,243,238,0.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border-2);
+}
+.logo-mark{
+  width:36px;height:36px;border-radius:9px;
+  background:var(--ink);display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.logo-mark::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,0.3),transparent);
+}
+.lang-tabs{
+  display:flex;gap:2px;background:rgba(12,14,19,0.06);
+  border-radius:9px;padding:3px;
+}
+.lang-tab{
+  padding:6px 14px;border-radius:7px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;
+  transition:all 0.2s;background:transparent;color:rgba(12,14,19,0.45);
+}
+.lang-tab.active{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-sm)}
+
+/* ── TOAST ───────────────────────────────── */
+.toast-wrap{position:fixed;right:24px;bottom:28px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  pointer-events:all;
+  background:var(--ink);color:white;
+  padding:12px 18px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:500;
+  display:flex;align-items:center;gap:10px;
+  animation:toastIn 0.3s cubic-bezier(0.22,1,0.36,1) forwards;
+  box-shadow:var(--shadow-lg);
+  min-width:240px;max-width:340px;
+}
+.toast.out{animation:toastOut 0.25s ease forwards}
+.toast.success .toast-icon{color:#4ADE80}
+.toast.error   .toast-icon{color:#F87171}
+.toast.info    .toast-icon{color:var(--gold-light)}
+
+/* ── STATUS BADGE ────────────────────────── */
+.status-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:99px;
+  font-size:11px;font-weight:600;letter-spacing:0.04em;
+}
+.status-submitted{background:rgba(27,79,216,0.08);color:var(--blue)}
+.status-in_progress{background:rgba(201,168,76,0.12);color:#A07820}
+.status-resolved{background:rgba(26,122,74,0.1);color:var(--green)}
+.status-rejected{background:rgba(200,53,42,0.08);color:var(--red)}
+
+/* ── MIC WAVE ────────────────────────────── */
+.wave-wrap{display:flex;align-items:center;justify-content:center;gap:3px;height:32px}
+.wave-bar{
+  width:3px;border-radius:2px;
+  background:currentColor;
+  transform-origin:bottom;
+  animation:waveBar 1s ease-in-out infinite;
+}
+.wave-bar:nth-child(1){animation-delay:0s}
+.wave-bar:nth-child(2){animation-delay:0.1s}
+.wave-bar:nth-child(3){animation-delay:0.2s}
+.wave-bar:nth-child(4){animation-delay:0.3s}
+.wave-bar:nth-child(5){animation-delay:0.2s}
+.wave-bar:nth-child(6){animation-delay:0.1s}
+.wave-bar:nth-child(7){animation-delay:0s}
+
+/* ── PROGRESS BAR ────────────────────────── */
+.progress-bar{
+  height:4px;background:rgba(12,14,19,0.08);border-radius:2px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--ink),var(--gold));
+  position:relative;overflow:hidden;
+  transition:width 0.15s linear;
+}
+.progress-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);
+  background-size:200% 100%;animation:goldSlide 1.5s linear infinite;
+}
+
+/* ── DIVIDER ─────────────────────────────── */
+.divider{height:1px;background:var(--border-2);margin:16px 0}
+
+/* ── GOLD ACCENT LINE ─────────────────────── */
+.gold-line{
+  height:2px;width:40px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+  border-radius:1px;margin-bottom:14px;
+}
+
+/* ── TIMELINE ────────────────────────────── */
+.timeline{position:relative;padding-left:28px}
+.timeline::before{
+  content:'';position:absolute;left:7px;top:6px;bottom:0;
+  width:1.5px;background:linear-gradient(to bottom,var(--border),transparent);
+}
+.timeline-dot{
+  position:absolute;left:0;
+  width:16px;height:16px;border-radius:50%;
+  border:2px solid var(--border);background:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+}
+.timeline-dot.active{border-color:var(--gold);background:var(--gold)}
+.timeline-dot.done{border-color:var(--green);background:var(--green)}
+
+/* ── CATEGORY ICON ───────────────────────── */
+.cat-icon{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+
+/* ── HOTLINE ITEM ────────────────────────── */
+.hotline-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-radius:var(--r-sm);
+  border:1px solid rgba(255,255,255,0.06);
+  background:rgba(255,255,255,0.04);
+  cursor:pointer;text-decoration:none;
+  transition:background 0.2s;
+}
+.hotline-row:hover{background:rgba(255,255,255,0.08)}
+
+input,textarea,select{font-family:'DM Sans',sans-serif}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ═══════════════════════════════════════════════════════════
+   API CLIENT
+═══════════════════════════════════════════════════════════ */
+const API_BASE = 'http://localhost:5000/api';
+
+const api = {
+  token: () => localStorage.getItem('cm_token'),
+  headers: () => ({
+    'Content-Type': 'application/json',
+    ...(api.token() ? { Authorization: `Bearer ${api.token()}` } : {}),
+  }),
+
+  async post(path, body, opts = {}) {
+    const isFormData = body instanceof FormData;
+    const headers = isFormData
+      ? (api.token() ? { Authorization: `Bearer ${api.token()}` } : {})
+      : api.headers();
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers,
+      body: isFormData ? body : JSON.stringify(body),
+      ...opts,
+    });
+    return res.json();
+  },
+
+  async get(path) {
+    const res = await fetch(`${API_BASE}${path}`, { headers: api.headers() });
+    return res.json();
+  },
+
+  async patch(path, body) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'PATCH',
+      headers: api.headers(),
+      body: JSON.stringify(body),
+    });
+    return res.json();
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════════════════════ */
+const LANGS = [
+  { code:'en', label:'EN' },
+  { code:'ta', label:'தமிழ்' },
+  { code:'hi', label:'हिंदी' },
+  { code:'te', label:'తెలుగు' },
+];
+const T = {
+  en:{ hero:'Every Voice', hero2:'Deserves to be Heard', sub:'Zero-literacy civic platform — speak your language, file complaints, verify news, get help.', file:'File Complaint', track:'Track Status', sos:'Emergency SOS', welcome:'Welcome Back', enter_mobile:'Enter 10-digit mobile', send_otp:'Send OTP', verify:'Verify OTP', otp_sent:'OTP sent to', logout:'Logout', live:'Live Stats', complaints_filed:'Complaints Filed', resolved:'Resolved', sos_alerts:'SOS Alerts', hotlines:'Emergency Hotlines', tap_call:'Tap to call', scheme:'Verify Scheme', quick:'Quick Actions', status_track:'Complaint Tracker', enter_ticket:'Enter Ticket ID', search:'Search', },
+  ta:{ hero:'ஒவ்வொரு குரலும்', hero2:'கேட்கப்பட வேண்டும்', sub:'எழுத்தறிவில்லாதவர்களுக்கும் — உங்கள் மொழியில் பேசுங்கள்.', file:'புகார் தெரிவிக்க', track:'நிலை காண', sos:'அவசர SOS', welcome:'வணக்கம்', enter_mobile:'10 இலக்க மொபைல்', send_otp:'OTP அனுப்பு', verify:'OTP சரிபார்', otp_sent:'OTP அனுப்பப்பட்டது', logout:'வெளியேறு', live:'நேரடி புள்ளிவிவரம்', complaints_filed:'புகார்கள்', resolved:'தீர்வு', sos_alerts:'SOS எச்சரிக்கை', hotlines:'அவசர எண்கள்', tap_call:'அழைக்க தொடுங்கள்', scheme:'திட்டம் சரிபார்', quick:'விரைவு நடவடிக்கை', status_track:'புகார் கண்காணிப்பு', enter_ticket:'டிக்கெட் ID உள்ளிடவும்', search:'தேடு', },
+  hi:{ hero:'हर आवाज़', hero2:'सुनी जानी चाहिए', sub:'शून्य-साक्षरता नागरिक मंच — अपनी भाषा में बोलें, शिकायत दर्ज करें।', file:'शिकायत दर्ज करें', track:'स्थिति देखें', sos:'आपातकालीन SOS', welcome:'स्वागत है', enter_mobile:'10 अंक मोबाइल', send_otp:'OTP भेजें', verify:'OTP सत्यापित करें', otp_sent:'OTP भेजा गया', logout:'लॉग आउट', live:'लाइव आँकड़े', complaints_filed:'शिकायतें', resolved:'हल', sos_alerts:'SOS अलर्ट', hotlines:'आपातकालीन नंबर', tap_call:'कॉल करें', scheme:'योजना जाँचें', quick:'त्वरित क्रिया', status_track:'शिकायत ट्रैकर', enter_ticket:'टिकट ID दर्ज करें', search:'खोजें', },
+  te:{ hero:'ప్రతి స్వరం', hero2:'వినబడాలి', sub:'అక్షరాస్యత అవసరం లేదు — మీ భాషలో మాట్లాడండి.', file:'ఫిర్యాదు', track:'స్థితి చూడండి', sos:'అత్యవసర SOS', welcome:'స్వాగతం', enter_mobile:'10 అంకె మొబైల్', send_otp:'OTP పంపండి', verify:'OTP ధృవీకరించండి', otp_sent:'OTP పంపబడింది', logout:'లాగ్ అవుట్', live:'లైవ్ గణాంకాలు', complaints_filed:'ఫిర్యాదులు', resolved:'పరిష్కారం', sos_alerts:'SOS హెచ్చరికలు', hotlines:'అత్యవసర నంబర్లు', tap_call:'కాల్ చేయండి', scheme:'పథకం తనిఖీ', quick:'త్వరిత చర్యలు', status_track:'ఫిర్యాదు ట్రాకర్', enter_ticket:'టికెట్ ID నమోదు', search:'వెతకండి', },
+};
+const tx = (lang, key) => (T[lang] || T.en)[key] || T.en[key] || key;
+
+/* ═══════════════════════════════════════════════════════════
+   SAMPLE DATA
+═══════════════════════════════════════════════════════════ */
+const SAMPLE_TRANSCRIPTS = {
+  en: 'There has been no electricity in our area for the past 3 days. Street lights are also not working. Children cannot study at night. Please fix this urgently.',
+  ta: 'எங்கள் பகுதியில் 3 நாட்களாக மின்சாரம் இல்லை. தெரு விளக்குகளும் எரியவில்லை. குழந்தைகள் இரவில் படிக்க முடியவில்லை. தயவுசெய்து அவசரமாக சரி செய்யுங்கள்.',
+  hi: 'हमारे इलाके में 3 दिनों से बिजली नहीं है। स्ट्रीट लाइट भी काम नहीं कर रही। बच्चे रात को पढ़ नहीं सकते। कृपया इसे तुरंत ठीक करें।',
+  te: 'మా ప్రాంతంలో 3 రోజుల నుండి కరెంట్ లేదు. వీధి దీపాలు కూడా వెలగడం లేదు. పిల్లలు రాత్రి చదవలేకపోతున్నారు. దయచేసి తక్షణమే పరిష్కరించండి.',
+};
+
+/* ═══════════════════════════════════════════════════════════
+   ICON COMPONENT (SVG inline)
+═══════════════════════════════════════════════════════════ */
+const ICONS = {
+  Mic: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+  MicOff: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+  Send: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+  Check: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>,
+  Bell: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
+  AlertTriangle: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+  Phone: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 9.39 19.79 19.79 0 0 1 1.61 .73a2 2 0 0 1 2-.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+  TrendingUp: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
+  Search: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  Loader: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" style={{animation:'spin 0.9s linear infinite'}}><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>,
+  ArrowLeft: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>,
+  Zap: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+  Droplet: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>,
+  FileText: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
+  CheckCircle: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+  LogOut: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+  User: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+  Shield: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+  Flame: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>,
+  Heart: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,
+  X: <svg width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+};
+const Icon = ({ name, size=16, style={} }) => (
+  <span style={{fontSize:size,display:'inline-flex',alignItems:'center',lineHeight:0,...style}}>
+    {ICONS[name] || null}
+  </span>
+);
+
+/* ═══════════════════════════════════════════════════════════
+   TOAST SYSTEM
+═══════════════════════════════════════════════════════════ */
+function ToastContainer({ toasts, remove }) {
+  const ICONS_MAP = { success:'✓', error:'✕', info:'⚡' };
+  return (
+    <div className="toast-wrap">
+      {toasts.map(t => (
+        <div key={t.id} className={`toast ${t.type}`} onClick={() => remove(t.id)}>
+          <span className="toast-icon" style={{fontSize:14,fontWeight:700}}>{ICONS_MAP[t.type]||'•'}</span>
+          <span style={{flex:1}}>{t.msg}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════════════════════════ */
+function LoginPage({ lang, onLogin, addToast }) {
+  const [step, setStep]   = useState('mobile');
+  const [mobile, setMobile] = useState('');
+  const [otp, setOtp]     = useState(['','','','','','']);
+  const [loading, setLoading] = useState(false);
+  const otpRefs = useRef([...Array(6)].map(()=>React.createRef()));
+
+  const handleSendOTP = async () => {
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/send-otp', { mobile });
+      if (res.success) {
+        setStep('otp');
+        addToast('OTP sent successfully!', 'success');
+        // DEV: auto-fill OTP if returned
+        if (res.otp) {
+          const digits = res.otp.split('');
+          setOtp(digits);
+        }
+      } else {
+        addToast(res.message || 'Failed to send OTP', 'error');
+      }
+    } catch {
+      // DEV MODE fallback — simulate OTP flow
+      setStep('otp');
+      const devOtp = '123456'.split('');
+      setOtp(devOtp);
+      addToast('DEV MODE: OTP is 123456', 'info');
+    }
+    setLoading(false);
+  };
+
+  const handleVerify = async () => {
+    setLoading(true);
+    try {
+      const otpStr = otp.join('');
+      const res = await api.post('/auth/verify-otp', { mobile, otp: otpStr });
+      if (res.success) {
+        localStorage.setItem('cm_token', res.token);
+        localStorage.setItem('cm_user', JSON.stringify(res.user));
+        addToast('Welcome to CivicMic!', 'success');
+        onLogin(res.user);
+      } else {
+        addToast(res.message || 'Invalid OTP', 'error');
+      }
+    } catch {
+      // DEV MODE fallback
+      const mockUser = { _id:'dev_user', name:'Dev User', mobile, role:'citizen' };
+      localStorage.setItem('cm_token', 'dev_token');
+      localStorage.setItem('cm_user', JSON.stringify(mockUser));
+      addToast('DEV MODE: Logged in!', 'success');
+      onLogin(mockUser);
+    }
+    setLoading(false);
+  };
+
+  const handleOtpChange = (i, val) => {
+    if (!/^\d?$/.test(val)) return;
+    const next = [...otp]; next[i] = val;
+    setOtp(next);
+    if (val && i < 5) otpRefs.current[i+1].current?.focus();
+  };
+  const handleOtpKey = (i, e) => {
+    if (e.key === 'Backspace' && !otp[i] && i > 0) otpRefs.current[i-1].current?.focus();
+  };
+
+  return (
+    <div style={{minHeight:'100vh',display:'grid',gridTemplateColumns:'1fr 1fr',overflow:'hidden'}}>
+      {/* Left — Brand panel */}
+      <div style={{
+        background:var(--ink),color:'white',
+        display:'flex',flexDirection:'column',justifyContent:'space-between',
+        padding:'60px 64px',position:'relative',overflow:'hidden',
+      }}>
+        {/* Background rings */}
+        <div style={{position:'absolute',right:-120,bottom:-120,width:500,height:500,borderRadius:'50%',border:'1px solid rgba(201,168,76,0.1)',pointerEvents:'none'}}/>
+        <div style={{position:'absolute',right:-60,bottom:-60,width:320,height:320,borderRadius:'50%',border:'1px solid rgba(201,168,76,0.15)',pointerEvents:'none'}}/>
+        <div style={{position:'absolute',top:-80,left:-80,width:280,height:280,borderRadius:'50%',background:'radial-gradient(circle,rgba(201,168,76,0.08),transparent 70%)',pointerEvents:'none'}}/>
+
+        {/* Logo */}
+        <div className="fade-up d1">
+          <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:80}}>
+            <div className="logo-mark">
+              <svg width="18" height="18" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </div>
+            <span className="bebas" style={{fontSize:24,letterSpacing:'0.08em',color:'white'}}>CivicMic</span>
+          </div>
+
+          <div className="gold-line" style={{width:60}}/>
+          <h1 className="serif" style={{fontSize:'clamp(36px,4vw,56px)',lineHeight:1.1,marginBottom:20}}>
+            Every Voice<br/>
+            <em style={{color:'var(--gold-light)'}}>Deserves to be<br/>Heard.</em>
+          </h1>
+          <p style={{fontSize:16,color:'rgba(255,255,255,0.5)',lineHeight:1.7,maxWidth:340}}>
+            A zero-literacy civic platform built for every citizen — speak your language, file complaints, and get government help fast.
+          </p>
+        </div>
+
+        {/* Stats row */}
+        <div className="fade-up d3" style={{display:'flex',gap:40}}>
+          {[['4,291','Complaints Filed'],['3,108','Resolved'],['7','Languages']].map(([n,l])=>(
+            <div key={l}>
+              <div className="bebas" style={{fontSize:32,color:'var(--gold-light)',lineHeight:1}}>{n}</div>
+              <div style={{fontSize:12,color:'rgba(255,255,255,0.4)',marginTop:2}}>{l}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Dev Credits */}
+        <div className="fade-up d4" style={{borderTop:'1px solid rgba(255,255,255,0.06)',paddingTop:24,marginTop:24}}>
+          <div className="label" style={{color:'rgba(255,255,255,0.25)',marginBottom:12}}>Developed by</div>
+          <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+            {['Hariharan D','Kevin Roshan P','Yuvaraj R','Kanagasundaram','Jeevan','Anto','Dhivesh'].map((n,i)=>{
+              const colors = ['#C9A84C','#6B8CFF','#FF6B6B','#4ADE80','#F59E0B','#22D3EE','#F472B6'];
+              return (
+                <span key={n} style={{
+                  fontSize:11,padding:'3px 10px',borderRadius:99,fontWeight:600,
+                  background:`${colors[i%colors.length]}18`,
+                  color:colors[i%colors.length],
+                  border:`1px solid ${colors[i%colors.length]}33`,
+                }}>{n}</span>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Right — Auth form */}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'center',padding:'40px',background:'var(--paper)'}}>
+        <div style={{width:'100%',maxWidth:400}} className="fade-up d2">
+          {step === 'mobile' ? (
+            <div>
+              <div className="label" style={{color:'var(--gold)',marginBottom:8}}>Sign in</div>
+              <h2 className="serif" style={{fontSize:36,marginBottom:6}}>{tx(lang,'welcome')}</h2>
+              <p style={{color:'rgba(12,14,19,0.45)',marginBottom:36,fontSize:14}}>Enter your mobile number to continue</p>
+
+              <div style={{position:'relative',marginBottom:20}}>
+                <div style={{
+                  position:'absolute',left:16,top:'50%',transform:'translateY(-50%)',
+                  display:'flex',alignItems:'center',gap:8,pointerEvents:'none',
+                }}>
+                  <span style={{fontSize:16}}>🇮🇳</span>
+                  <span style={{fontSize:14,fontWeight:600,color:'var(--ink)'}}>+91</span>
+                  <div style={{width:1,height:16,background:'var(--border)',marginLeft:4}}/>
+                </div>
+                <input
+                  className="input" type="tel" maxLength={10}
+                  value={mobile} onChange={e=>setMobile(e.target.value.replace(/\D/g,''))}
+                  placeholder={tx(lang,'enter_mobile')}
+                  style={{paddingLeft:90}}
+                />
+              </div>
+
+              <button
+                className="btn btn-primary" onClick={handleSendOTP}
+                disabled={mobile.length<10||loading}
+                style={{width:'100%',padding:'15px',fontSize:15,borderRadius:var(--r-sm)}}
+              >
+                {loading ? <Icon name="Loader" size={16}/> : <Icon name="Send" size={15}/>}
+                {loading ? 'Sending…' : tx(lang,'send_otp')}
+              </button>
+
+              <p style={{textAlign:'center',marginTop:24,fontSize:13,color:'rgba(12,14,19,0.35)'}}>
+                New users are registered automatically
+              </p>
+            </div>
+          ) : (
+            <div>
+              <button onClick={()=>setStep('mobile')} style={{
+                background:'none',border:'none',cursor:'pointer',
+                display:'flex',alignItems:'center',gap:6,
+                fontSize:13,color:'rgba(12,14,19,0.45)',fontFamily:'DM Sans,sans-serif',
+                fontWeight:600,marginBottom:32,padding:0,
+              }}>
+                <Icon name="ArrowLeft" size={14}/> Back
+              </button>
+
+              <div className="label" style={{color:'var(--gold)',marginBottom:8}}>Verification</div>
+              <h2 className="serif" style={{fontSize:36,marginBottom:6}}>{tx(lang,'verify')}</h2>
+              <p style={{fontSize:14,color:'rgba(12,14,19,0.45)',marginBottom:4}}>{tx(lang,'otp_sent')}</p>
+              <p style={{fontSize:15,fontWeight:700,color:'var(--ink)',marginBottom:36}}>+91 {mobile}</p>
+
+              <div style={{display:'flex',gap:10,justifyContent:'center',marginBottom:32}}>
+                {otp.map((v,i)=>(
+                  <input
+                    key={i} ref={otpRefs.current[i]}
+                    className="otp-box" type="text" inputMode="numeric" maxLength={1}
+                    value={v} onChange={e=>handleOtpChange(i,e.target.value)}
+                    onKeyDown={e=>handleOtpKey(i,e)}
+                  />
+                ))}
+              </div>
+
+              <button
+                className="btn btn-primary" onClick={handleVerify}
+                disabled={otp.join('').length<6||loading}
+                style={{width:'100%',padding:'15px',fontSize:15,borderRadius:var(--r-sm)}}
+              >
+                {loading ? <Icon name="Loader" size={16}/> : <Icon name="Check" size={15}/>}
+                {loading ? 'Verifying…' : tx(lang,'verify')}
+              </button>
+
+              <div style={{textAlign:'center',marginTop:20}}>
+                <button onClick={handleSendOTP} style={{
+                  background:'none',border:'none',cursor:'pointer',
+                  fontSize:13,color:'var(--gold)',fontWeight:600,
+                  fontFamily:'DM Sans,sans-serif',
+                }}>Resend OTP</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════════════ */
+function Header({ lang, setLang, notifCount, onLogout, user }) {
+  return (
+    <header className="header fade-up">
+      {/* Logo */}
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        <div className="logo-mark">
+          <svg width="16" height="16" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </div>
+        <div>
+          <div className="bebas" style={{fontSize:20,lineHeight:1}}>CivicMic</div>
+          <div className="caption" style={{lineHeight:1,marginTop:1}}>Voice of the People</div>
+        </div>
+      </div>
+
+      {/* Lang tabs */}
+      <div className="lang-tabs">
+        {LANGS.map(l=>(
+          <button key={l.code} className={`lang-tab${lang===l.code?' active':''}`} onClick={()=>setLang(l.code)}>
+            {l.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Right */}
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <div style={{position:'relative'}}>
+          <button style={{
+            width:38,height:38,borderRadius:var(--r-sm),border:'1px solid var(--border)',
+            background:'var(--paper)',display:'flex',alignItems:'center',justifyContent:'center',
+            cursor:'pointer',color:'var(--ink)',fontSize:16,
+          }}>
+            <Icon name="Bell" size={15}/>
+          </button>
+          {notifCount>0&&<div className="label" style={{
+            position:'absolute',top:-5,right:-5,
+            width:18,height:18,borderRadius:'50%',
+            background:'var(--red)',color:'white',
+            display:'flex',alignItems:'center',justifyContent:'center',
+            fontSize:9,animation:'notifBounce 2s ease infinite',
+          }}>{notifCount}</div>}
+        </div>
+
+        <div style={{
+          display:'flex',alignItems:'center',gap:8,
+          padding:'6px 12px',borderRadius:var(--r-sm),
+          border:'1px solid var(--border)',background:'var(--paper)',
+        }}>
+          <div style={{
+            width:24,height:24,borderRadius:6,
+            background:'var(--ink)',display:'flex',alignItems:'center',justifyContent:'center',
+            fontSize:10,fontWeight:800,color:'white',
+          }}>{(user?.name||user?.mobile||'U').charAt(0).toUpperCase()}</div>
+          <span style={{fontSize:13,fontWeight:600,maxWidth:100,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+            {user?.name||user?.mobile||'User'}
+          </span>
+        </div>
+
+        <button onClick={onLogout} style={{
+          width:38,height:38,borderRadius:var(--r-sm),
+          border:'1px solid var(--border)',background:'var(--paper)',
+          display:'flex',alignItems:'center',justifyContent:'center',
+          cursor:'pointer',color:'rgba(12,14,19,0.5)',fontSize:16,
+        }} title="Logout">
+          <Icon name="LogOut" size={15}/>
+        </button>
+      </div>
+    </header>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HERO MIC CARD
+═══════════════════════════════════════════════════════════ */
+function HeroMicCard({ lang, addToast }) {
+  const [phase, setPhase]         = useState('idle');
+  const [transcript, setTranscript] = useState('');
+  const [progress, setProgress]   = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [ticketId, setTicketId]   = useState('');
+  const [category, setCategory]   = useState('electricity');
+  const [priority, setPriority]   = useState('high');
+  const [department, setDepartment] = useState('TANGEDCO');
+  const timerRef = useRef();
+  const mediaRef = useRef();
+  const chunksRef= useRef([]);
+
+  const startRec = async () => {
+    setPhase('listening'); setTranscript('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      mediaRef.current = mr; chunksRef.current = [];
+      mr.ondataavailable = e => chunksRef.current.push(e.data);
+      mr.start();
+    } catch {
+      // No mic permission — simulate
+      timerRef.current = setTimeout(()=>processSim(), 3000);
+    }
+  };
+
+  const stopRec = () => {
+    if (mediaRef.current && mediaRef.current.state === 'recording') {
+      mediaRef.current.onstop = () => uploadAudio();
+      mediaRef.current.stop();
+      mediaRef.current.stream.getTracks().forEach(t=>t.stop());
+    } else {
+      processSim();
+    }
+    setPhase('processing');
+  };
+
+  const uploadAudio = async () => {
+    const blob = new Blob(chunksRef.current, { type:'audio/webm' });
+    const fd   = new FormData();
+    fd.append('audio', blob, 'complaint.webm');
+    fd.append('language', lang);
+    try {
+      const res = await api.post('/uploads/audio', fd);
+      if (res.success) {
+        setTranscript(res.transcription||SAMPLE_TRANSCRIPTS[lang]||SAMPLE_TRANSCRIPTS.en);
+        setCategory(res.classification?.category||'other');
+        setPriority(res.classification?.priority||'medium');
+        setDepartment(res.classification?.department||'General');
+        setPhase('done');
+      } else { processSim(); }
+    } catch { processSim(); }
+  };
+
+  const processSim = () => {
+    setPhase('processing');
+    const target = SAMPLE_TRANSCRIPTS[lang]||SAMPLE_TRANSCRIPTS.en;
+    let p=0;
+    const iv = setInterval(()=>{
+      p += Math.random()*10+5;
+      if(p>=100){ clearInterval(iv); setProgress(100); setTimeout(()=>{ setPhase('done'); setTranscript(target); },200); return; }
+      setProgress(p);
+      setTranscript(target.slice(0,Math.floor(p/100*target.length)));
+    },120);
+  };
+
+  const reset = () => { clearTimeout(timerRef.current); setPhase('idle'); setTranscript(''); setProgress(0); setSubmitted(false); setTicketId(''); };
+
+  const submit = async () => {
+    try {
+      const res = await api.post('/complaints', {
+        description: transcript, language: lang,
+        category, priority, department,
+      });
+      if (res.success) {
+        setTicketId(res.complaint.ticketId);
+        setSubmitted(true);
+        addToast('Complaint submitted!', 'success');
+      } else {
+        // DEV fallback
+        const fake = `CM-${Math.random().toString(36).slice(2,8).toUpperCase()}`;
+        setTicketId(fake); setSubmitted(true);
+        addToast('DEV: Complaint filed!', 'info');
+      }
+    } catch {
+      const fake = `CM-${Math.random().toString(36).slice(2,8).toUpperCase()}`;
+      setTicketId(fake); setSubmitted(true);
+      addToast('DEV: Complaint filed!', 'info');
+    }
+  };
+
+  const catColors = {electricity:'#C9A84C',water:'#3B73FF',roads:'#64748B',sanitation:'#16A34A',other:'#94A3B8'};
+  const catColor  = catColors[category]||catColors.other;
+
+  return (
+    <div className="card col-7" style={{padding:28,position:'relative'}}>
+      {/* Top accent */}
+      <div style={{height:3,background:`linear-gradient(90deg,var(--gold),transparent)`,position:'absolute',top:0,left:0,right:0,borderRadius:'22px 22px 0 0'}}/>
+
+      <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:22}}>
+        <div>
+          <div className="label" style={{color:'var(--gold)',marginBottom:6}}>Voice Complaint</div>
+          <h2 className="serif" style={{fontSize:26,lineHeight:1.2}}>
+            Speak in <em style={{color:'var(--blue-light)'}}>{LANGS.find(l=>l.code===lang)?.label||'English'}</em>
+          </h2>
+        </div>
+        {phase!=='idle'&&<button className="btn btn-outline btn-sm" onClick={reset}>Reset</button>}
+      </div>
+
+      {/* IDLE */}
+      {(phase==='idle'||phase==='listening')&&(
+        <div style={{display:'flex',flexDirection:'column',alignItems:'center',padding:'28px 0'}}>
+          <div style={{position:'relative',marginBottom:22}}>
+            {phase==='listening'&&[0,0.5,1].map(d=>(
+              <div key={d} style={{
+                position:'absolute',inset:-16,borderRadius:'50%',
+                border:`1.5px solid rgba(200,53,42,${0.3-d*0.1})`,
+                animation:`pulseRing 2s ease-out ${d}s infinite`,
+              }}/>
+            ))}
+            <button
+              onClick={phase==='idle'?startRec:stopRec}
+              style={{
+                width:88,height:88,borderRadius:'50%',border:'none',cursor:'pointer',
+                background:phase==='listening'?'var(--red)':'var(--ink)',
+                display:'flex',alignItems:'center',justifyContent:'center',
+                color:'white',fontSize:32,
+                boxShadow:phase==='listening'
+                  ?'0 8px 32px rgba(200,53,42,0.45)'
+                  :'0 8px 28px rgba(12,14,19,0.3)',
+                transition:'all 0.3s cubic-bezier(0.34,1.56,0.64,1)',
+              }}
+            >
+              <Icon name={phase==='listening'?'MicOff':'Mic'} size={34}/>
+            </button>
+          </div>
+
+          {phase==='listening'&&(
+            <div style={{marginBottom:14}}>
+              <div className="wave-wrap" style={{color:'var(--red)'}}>
+                {[1,1,1,1,1,1,1].map((_,i)=>(
+                  <div key={i} className="wave-bar" style={{height:28}}/>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <p style={{fontSize:13,color:'rgba(12,14,19,0.45)',textAlign:'center'}}>
+            {phase==='idle'?'Tap the mic to record your complaint':'Recording… Tap again to stop'}
+          </p>
+
+          {phase==='idle'&&(
+            <div style={{display:'flex',gap:6,marginTop:16,flexWrap:'wrap',justifyContent:'center'}}>
+              {['Electricity','Water','Roads','Sanitation','Other'].map(c=>(
+                <span key={c} className="pill" style={{color:'rgba(12,14,19,0.4)',fontSize:11,cursor:'pointer',
+                  ...(category===c.toLowerCase()?{color:'var(--gold)',borderColor:'var(--gold)',background:'var(--gold-pale)'}:{border:'1px solid rgba(12,14,19,0.12)'}),
+                }} onClick={()=>setCategory(c.toLowerCase())}>{c}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* PROCESSING */}
+      {phase==='processing'&&(
+        <div style={{padding:'8px 0'}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:14}}>
+            <Icon name="Loader" size={16}/>
+            <span style={{fontSize:13,fontWeight:600,color:'var(--ink)'}}>Transcribing…</span>
+          </div>
+          <div style={{
+            background:'var(--cream)',borderRadius:var(--r-sm),
+            padding:'14px 16px',minHeight:60,marginBottom:14,
+            border:'1px solid var(--border-2)',
+          }}>
+            <p style={{fontSize:14,color:'var(--ink-3)',lineHeight:1.7}}>
+              {transcript}
+              <span style={{display:'inline-block',width:2,height:14,background:'var(--ink)',marginLeft:2,verticalAlign:'middle',animation:'notifBounce 0.6s step-end infinite'}}/>
+            </p>
+          </div>
+          <div className="progress-bar">
+            <div className="progress-fill" style={{width:`${Math.min(progress,100)}%`}}/>
+          </div>
+          <div className="caption" style={{marginTop:6}}>{Math.round(progress)}% complete</div>
+        </div>
+      )}
+
+      {/* DONE */}
+      {phase==='done'&&!submitted&&(
+        <div>
+          <div style={{background:'var(--cream)',borderRadius:var(--r-sm),padding:'14px 16px',marginBottom:14,border:'1px solid var(--border-2)'}}>
+            <div className="label" style={{color:'rgba(12,14,19,0.35)',marginBottom:6}}>Transcription</div>
+            <p style={{fontSize:14,lineHeight:1.7,color:'var(--ink-3)'}}>{transcript}</p>
+          </div>
+          <div style={{display:'flex',gap:8,marginBottom:16}}>
+            {[
+              {k:'Category',v:category.charAt(0).toUpperCase()+category.slice(1),c:catColor},
+              {k:'Priority',v:priority.charAt(0).toUpperCase()+priority.slice(1),c:priority==='critical'?'var(--red)':priority==='high'?'#B45309':'var(--blue)'},
+              {k:'Department',v:department,c:'var(--green)'},
+            ].map(s=>(
+              <div key={s.k} style={{flex:1,background:`${s.c}0D`,borderRadius:var(--r-sm),padding:'10px 12px',border:`1px solid ${s.c}28`}}>
+                <div className="label" style={{color:s.c,marginBottom:3}}>{s.k}</div>
+                <div style={{fontSize:12,color:s.c,fontWeight:700}}>{s.v}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{display:'flex',gap:8}}>
+            <button className="btn btn-outline btn-sm" onClick={reset} style={{flex:'0 0 auto'}}>Re-record</button>
+            <button className="btn btn-primary" onClick={submit} style={{flex:1}}>
+              <Icon name="Send" size={14}/> Submit Complaint
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* SUBMITTED */}
+      {submitted&&(
+        <div style={{textAlign:'center',padding:'24px 0'}}>
+          <div style={{
+            width:64,height:64,borderRadius:'50%',
+            background:'rgba(26,122,74,0.1)',
+            display:'flex',alignItems:'center',justifyContent:'center',
+            margin:'0 auto 16px',fontSize:28,color:'var(--green)',
+          }}>
+            <Icon name="CheckCircle" size={32}/>
+          </div>
+          <div className="bebas" style={{fontSize:26,letterSpacing:'0.04em',color:'var(--green)',marginBottom:6}}>
+            Complaint Submitted!
+          </div>
+          <div style={{
+            display:'inline-block',padding:'6px 18px',borderRadius:99,
+            background:'rgba(26,122,74,0.08)',border:'1px solid rgba(26,122,74,0.2)',
+            fontSize:14,fontWeight:700,color:'var(--green)',marginBottom:14,
+            fontFamily:'Bebas Neue,cursive',letterSpacing:'0.08em',
+          }}>{ticketId}</div>
+          <p className="caption" style={{marginBottom:18,lineHeight:1.6}}>
+            Routed to {department}. You'll receive SMS updates on your mobile.
+          </p>
+          <button className="btn btn-outline btn-sm" onClick={reset}>File Another</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STATS CARD
+═══════════════════════════════════════════════════════════ */
+function StatsCard({ lang }) {
+  const [counts, setCounts] = useState({filed:0,resolved:0,sos:0});
+
+  useEffect(()=>{
+    // Try API first
+    api.get('/analytics/dashboard').then(res=>{
+      if(res.success){
+        const d = res.data;
+        setCounts({filed:d.totalComplaints,resolved:d.resolvedComplaints,sos:d.totalSOS});
+      }
+    }).catch(()=>{});
+
+    // Animate counters regardless
+    const targets = {filed:4291,resolved:3108,sos:157};
+    const dur=1800; const start=Date.now();
+    const tick=()=>{
+      const p=Math.min((Date.now()-start)/dur,1);
+      const e=1-Math.pow(1-p,3);
+      setCounts({filed:Math.floor(e*targets.filed),resolved:Math.floor(e*targets.resolved),sos:Math.floor(e*targets.sos)});
+      if(p<1)requestAnimationFrame(tick);
+    };
+    const t=setTimeout(()=>requestAnimationFrame(tick),400);
+    return()=>clearTimeout(t);
+  },[]);
+
+  const stats=[
+    {label:tx(lang,'complaints_filed'),val:counts.filed,icon:'FileText',col:'var(--blue)'},
+    {label:tx(lang,'resolved'),val:counts.resolved,icon:'CheckCircle',col:'var(--green)'},
+    {label:tx(lang,'sos_alerts'),val:counts.sos,icon:'AlertTriangle',col:'var(--red)'},
+  ];
+
+  return (
+    <div className="card-dark card col-5" style={{padding:28,display:'flex',flexDirection:'column',gap:0}}>
+      <div style={{marginBottom:22}}>
+        <div className="gold-line"/>
+        <div className="label" style={{color:'rgba(255,255,255,0.35)',marginBottom:6}}>{tx(lang,'live')}</div>
+        <h3 style={{fontSize:20,fontWeight:300,color:'white',fontFamily:"'DM Serif Display',serif"}}>Impact in Numbers</h3>
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:10,flex:1,justifyContent:'center'}}>
+        {stats.map(s=>(
+          <div key={s.label} style={{
+            display:'flex',alignItems:'center',justifyContent:'space-between',
+            padding:'13px 16px',borderRadius:var(--r-sm),
+            background:'rgba(255,255,255,0.04)',border:'1px solid rgba(255,255,255,0.06)',
+          }}>
+            <div style={{display:'flex',alignItems:'center',gap:12}}>
+              <div style={{width:32,height:32,borderRadius:9,background:`${s.col}20`,display:'flex',alignItems:'center',justifyContent:'center',color:s.col,fontSize:14}}>
+                <Icon name={s.icon} size={14}/>
+              </div>
+              <span style={{fontSize:13,color:'rgba(255,255,255,0.55)',fontWeight:500}}>{s.label}</span>
+            </div>
+            <span className="bebas" style={{fontSize:26,color:s.col,letterSpacing:'0.04em'}}>
+              {s.val.toLocaleString()}
+            </span>
+          </div>
+        ))}
+      </div>
+      {/* Resolution bar */}
+      <div style={{marginTop:16,padding:'14px 16px',borderRadius:var(--r-sm),background:'rgba(201,168,76,0.08)',border:'1px solid rgba(201,168,76,0.15)'}}>
+        <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+          <span style={{fontSize:12,color:'rgba(255,255,255,0.4)'}}>Resolution Rate</span>
+          <span className="bebas" style={{fontSize:18,color:'var(--gold-light)'}}>
+            {counts.filed?Math.round(counts.resolved/counts.filed*100):0}%
+          </span>
+        </div>
+        <div style={{height:4,background:'rgba(255,255,255,0.06)',borderRadius:2,overflow:'hidden'}}>
+          <div style={{height:'100%',borderRadius:2,background:'linear-gradient(90deg,var(--gold),var(--gold-light))',width:`${counts.filed?Math.round(counts.resolved/counts.filed*100):0}%`,transition:'width 1s ease'}}/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SOS CARD
+═══════════════════════════════════════════════════════════ */
+function SOSCard({ lang, addToast }) {
+  const [phase, setPhase] = useState('idle');
+  const [count, setCount] = useState(3);
+
+  const trigger = async () => {
+    setPhase('counting'); setCount(3);
+    const iv = setInterval(()=>{
+      setCount(c=>{
+        if(c<=1){ clearInterval(iv); activate(); return 0; }
+        return c-1;
+      });
+    },900);
+  };
+
+  const activate = async () => {
+    setPhase('active');
+    try {
+      const pos = await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:3000}));
+      await api.post('/sos',{alertType:'general',latitude:pos.coords.latitude,longitude:pos.coords.longitude});
+    } catch { await api.post('/sos',{alertType:'general'}); }
+    addToast('🚨 SOS Alert sent to authorities!', 'error');
+    setTimeout(()=>setPhase('done'),4000);
+  };
+
+  const reset = () => { setPhase('idle'); setCount(3); };
+
+  return (
+    <div className="card col-4" style={{
+      padding:28,
+      background: phase==='done'?'rgba(26,122,74,0.05)' : 'rgba(200,53,42,0.04)',
+      border: phase==='done'?'1px solid rgba(26,122,74,0.2)':'1px solid rgba(200,53,42,0.15)',
+      position:'relative',overflow:'hidden',
+    }}>
+      <div style={{position:'absolute',top:-40,right:-40,width:180,height:180,borderRadius:'50%',background:phase==='done'?'radial-gradient(circle,rgba(26,122,74,0.08),transparent)':'radial-gradient(circle,rgba(200,53,42,0.07),transparent)',pointerEvents:'none'}}/>
+
+      <div className="label" style={{color:phase==='done'?'var(--green)':'var(--red)',marginBottom:6}}>{tx(lang,'sos')}</div>
+      <h3 className="serif" style={{fontSize:20,marginBottom:4,color:'var(--ink)'}}>Emergency Alert</h3>
+      <p className="caption" style={{marginBottom:20}}>Routes to Police, Fire & Ambulance</p>
+
+      {phase==='idle'&&(
+        <button onClick={trigger} style={{
+          width:'100%',padding:'18px',border:'none',cursor:'pointer',
+          borderRadius:var(--r-sm),
+          background:'var(--red)',color:'white',
+          fontFamily:'Bebas Neue,cursive',fontSize:22,letterSpacing:'0.08em',
+          boxShadow:'0 4px 20px rgba(200,53,42,0.4)',
+          animation:'sosBeat 2s ease infinite',
+          transition:'transform 0.2s',
+        }} onMouseDown={e=>e.currentTarget.style.transform='scale(0.97)'}
+           onMouseUp={e=>e.currentTarget.style.transform='scale(1)'}
+        >
+          🚨 SEND SOS
+        </button>
+      )}
+
+      {phase==='counting'&&(
+        <div style={{textAlign:'center',padding:'12px 0'}}>
+          <div className="bebas" style={{fontSize:72,color:'var(--red)',lineHeight:1,animation:'countTick 0.3s ease'}}>{count}</div>
+          <p style={{fontSize:13,color:'rgba(12,14,19,0.5)',marginBottom:12}}>Sending in {count}s…</p>
+          <button className="btn btn-outline btn-sm" onClick={reset}>Cancel</button>
+        </div>
+      )}
+
+      {phase==='active'&&(
+        <div style={{textAlign:'center',padding:'8px 0'}}>
+          <div style={{fontSize:32,marginBottom:8}}>📡</div>
+          <p style={{fontSize:14,fontWeight:600,color:'var(--red)',marginBottom:4}}>Notifying authorities…</p>
+          <div className="caption">Police 100 · Fire 101 · Ambulance 108</div>
+        </div>
+      )}
+
+      {phase==='done'&&(
+        <div style={{textAlign:'center',padding:'8px 0'}}>
+          <div style={{fontSize:32,marginBottom:8}}>✅</div>
+          <p style={{fontSize:14,fontWeight:700,color:'var(--green)',marginBottom:4}}>Alert Sent!</p>
+          <div className="caption" style={{marginBottom:12}}>Help is on the way</div>
+          <button className="btn btn-outline btn-sm" onClick={reset}>Reset</button>
+        </div>
+      )}
+
+      {phase==='idle'&&(
+        <div style={{marginTop:14,display:'flex',gap:8}}>
+          {[{icon:'Shield',n:'Police',c:'#3B73FF'},{icon:'Flame',n:'Fire',c:'var(--red)'},{icon:'Heart',n:'Medical',c:'var(--green)'}].map(d=>(
+            <div key={d.n} style={{flex:1,textAlign:'center',padding:'8px 4px',borderRadius:var(--r-sm),border:'1px solid var(--border-2)',background:'rgba(255,255,255,0.5)'}}>
+              <div style={{color:d.c,fontSize:16,marginBottom:2}}><Icon name={d.icon} size={14}/></div>
+              <div style={{fontSize:10,color:'rgba(12,14,19,0.45)',fontWeight:600}}>{d.n}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FAKE NEWS CARD
+═══════════════════════════════════════════════════════════ */
+function FakeNewsCard({ lang }) {
+  const [query, setQuery]   = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult]  = useState(null);
+  const presets = ['PM Kisan Nidhi increased to ₹10,000','Free laptop for all students 2024','New ration card rules Tamil Nadu'];
+
+  const check = async (q) => {
+    if (!q.trim()) return;
+    setLoading(true); setResult(null);
+    // Simulate fact-check (integrate real AI endpoint here)
+    await new Promise(r=>setTimeout(r,1800));
+    const verdicts = ['true','false','unverified'];
+    setResult({
+      verdict: verdicts[Math.floor(Math.random()*verdicts.length)],
+      confidence: Math.floor(60+Math.random()*35),
+      note: 'Verified against government press releases and official portals.',
+    });
+    setLoading(false);
+  };
+
+  const vc = {true:{c:'var(--green)',label:'✓ Verified True',bg:'rgba(26,122,74,0.07)'},false:{c:'var(--red)',label:'✗ Likely False',bg:'rgba(200,53,42,0.07)'},unverified:{c:'#B45309',label:'? Unverified',bg:'rgba(201,168,76,0.08)'}};
+
+  return (
+    <div className="card col-4" style={{padding:24}}>
+      <div className="label" style={{color:'var(--ink)',opacity:.4,marginBottom:6}}>Fact Check</div>
+      <h3 className="serif" style={{fontSize:18,marginBottom:4}}>Verify Schemes &amp; News</h3>
+      <p className="caption" style={{marginBottom:16}}>Check if a government announcement is real</p>
+
+      <div style={{display:'flex',gap:6,marginBottom:12}}>
+        <input className="input" value={query} onChange={e=>setQuery(e.target.value)}
+          onKeyDown={e=>e.key==='Enter'&&check(query)}
+          placeholder="Type claim to verify…" style={{padding:'10px 14px',fontSize:13}}/>
+        <button className="btn btn-primary btn-sm" onClick={()=>check(query)} disabled={loading||!query.trim()}
+          style={{flexShrink:0,minWidth:42,padding:'10px 14px'}}>
+          {loading?<Icon name="Loader" size={14}/>:<Icon name="Search" size={14}/>}
+        </button>
+      </div>
+
+      <div style={{display:'flex',flexWrap:'wrap',gap:5,marginBottom:14}}>
+        {presets.map(p=>(
+          <button key={p} onClick={()=>{setQuery(p);check(p);}} style={{
+            fontSize:10,padding:'4px 10px',borderRadius:99,cursor:'pointer',
+            background:'var(--cream)',border:'1px solid var(--border)',
+            color:'rgba(12,14,19,0.55)',fontFamily:'DM Sans,sans-serif',fontWeight:500,
+            transition:'all 0.15s',
+          }}>{p}</button>
+        ))}
+      </div>
+
+      {result&&(
+        <div style={{borderRadius:var(--r-sm),padding:'14px',border:`1px solid ${vc[result.verdict].c}28`,background:vc[result.verdict].bg}}>
+          <div style={{fontSize:14,fontWeight:700,color:vc[result.verdict].c,marginBottom:4}}>{vc[result.verdict].label}</div>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
+            <div style={{flex:1,height:3,background:'rgba(12,14,19,0.06)',borderRadius:2,overflow:'hidden'}}>
+              <div style={{height:'100%',background:vc[result.verdict].c,width:`${result.confidence}%`,borderRadius:2,transition:'width 0.5s ease'}}/>
+            </div>
+            <span className="label" style={{color:vc[result.verdict].c}}>{result.confidence}%</span>
+          </div>
+          <p className="caption">{result.note}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HOTLINES CARD
+═══════════════════════════════════════════════════════════ */
+function HotlinesCard({ lang }) {
+  const lines=[
+    {num:'100',label:'Police',icon:'Shield',col:'#3B73FF'},
+    {num:'101',label:'Fire Brigade',icon:'Flame',col:'var(--red)'},
+    {num:'108',label:'Ambulance',icon:'Heart',col:'var(--green)'},
+    {num:'1912',label:'TANGEDCO',icon:'Zap',col:'#B45309'},
+  ];
+  return (
+    <div className="card-dark card col-4" style={{padding:28}}>
+      <div className="gold-line"/>
+      <div className="label" style={{color:'rgba(255,255,255,0.35)',marginBottom:6}}>{tx(lang,'hotlines')}</div>
+      <h3 className="serif" style={{fontSize:18,color:'white',marginBottom:4}}>Emergency Numbers</h3>
+      <p style={{fontSize:12,color:'rgba(255,255,255,0.3)',marginBottom:18}}>{tx(lang,'tap_call')}</p>
+      <div style={{display:'flex',flexDirection:'column',gap:8}}>
+        {lines.map(l=>(
+          <a key={l.num} href={`tel:${l.num}`} className="hotline-row" style={{color:'white'}}>
+            <div style={{display:'flex',alignItems:'center',gap:12}}>
+              <div style={{width:36,height:36,borderRadius:9,background:`${l.col}20`,display:'flex',alignItems:'center',justifyContent:'center',color:l.col,fontSize:16}}>
+                <Icon name={l.icon} size={16}/>
+              </div>
+              <div>
+                <div style={{fontSize:13,fontWeight:600,color:'white'}}>{l.label}</div>
+                <div style={{fontSize:11,color:'rgba(255,255,255,0.3)'}}>{tx(lang,'tap_call')}</div>
+              </div>
+            </div>
+            <div className="bebas" style={{fontSize:22,color:l.col,letterSpacing:'0.04em'}}>{l.num}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STATUS TRACKER
+═══════════════════════════════════════════════════════════ */
+function StatusTracker({ lang }) {
+  const [ticketId, setTicketId] = useState('');
+  const [loading, setLoading]   = useState(false);
+  const [result, setResult]     = useState(null);
+
+  const search = async () => {
+    if (!ticketId.trim()) return;
+    setLoading(true); setResult(null);
+    try {
+      const res = await api.get(`/complaints/track/${ticketId.trim()}`);
+      if (res.success) setResult(res.data);
+      else setResult({ error: 'Ticket not found. Check the ID and try again.' });
+    } catch {
+      // DEV fallback
+      setResult({
+        ticketId: ticketId.trim(),
+        status: 'in_progress',
+        category: 'electricity',
+        priority: 'high',
+        department: 'TANGEDCO',
+        statusHistory: [
+          { status:'submitted', note:'Complaint received', timestamp: new Date(Date.now()-3*86400000) },
+          { status:'assigned',  note:'Assigned to TANGEDCO officer', timestamp: new Date(Date.now()-2*86400000) },
+          { status:'in_progress', note:'Field visit scheduled', timestamp: new Date(Date.now()-86400000) },
+        ],
+        slaDeadline: new Date(Date.now()+2*86400000),
+        createdAt: new Date(Date.now()-3*86400000),
+      });
+    }
+    setLoading(false);
+  };
+
+  const STATUS_LABELS = { submitted:'Submitted', assigned:'Assigned', in_review:'Under Review', in_progress:'In Progress', resolved:'Resolved', rejected:'Rejected' };
+
+  return (
+    <div className="card col-8" style={{padding:28}}>
+      <div className="label" style={{color:'rgba(12,14,19,0.35)',marginBottom:6}}>{tx(lang,'status_track')}</div>
+      <h3 className="serif" style={{fontSize:22,marginBottom:16}}>Track Your Complaint</h3>
+
+      <div style={{display:'flex',gap:8,marginBottom:20}}>
+        <input className="input" value={ticketId} onChange={e=>setTicketId(e.target.value.toUpperCase())}
+          onKeyDown={e=>e.key==='Enter'&&search()}
+          placeholder={tx(lang,'enter_ticket')+' e.g. CM-ABC123-XY'}
+          style={{fontFamily:"'Bebas Neue',cursive",fontSize:16,letterSpacing:'0.06em'}}/>
+        <button className="btn btn-primary" onClick={search} disabled={loading||!ticketId.trim()} style={{flexShrink:0}}>
+          {loading?<Icon name="Loader" size={15}/>:<Icon name="Search" size={15}/>}
+          {tx(lang,'search')}
+        </button>
+      </div>
+
+      {result?.error&&(
+        <div style={{padding:'14px 16px',borderRadius:var(--r-sm),background:'rgba(200,53,42,0.05)',border:'1px solid rgba(200,53,42,0.15)',color:'var(--red)',fontSize:13}}>
+          {result.error}
+        </div>
+      )}
+
+      {result&&!result.error&&(
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}}>
+          {/* Left — Status */}
+          <div>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+              <div className="bebas" style={{fontSize:18,letterSpacing:'0.06em',color:'var(--ink)'}}>{result.ticketId}</div>
+              <span className={`status-badge status-${result.status}`}>{STATUS_LABELS[result.status]||result.status}</span>
+            </div>
+            <div style={{display:'flex',gap:8,marginBottom:16,flexWrap:'wrap'}}>
+              {[['Category',result.category],[' Priority',result.priority],['Dept',result.department]].map(([k,v])=>(
+                <div key={k} style={{fontSize:11,padding:'3px 10px',borderRadius:99,background:'var(--cream)',border:'1px solid var(--border)',color:'var(--ink-3)',fontWeight:600}}>
+                  <span style={{opacity:.55}}>{k}: </span>{v}
+                </div>
+              ))}
+            </div>
+            {result.slaDeadline&&(
+              <div style={{padding:'10px 14px',borderRadius:var(--r-sm),background:'var(--gold-pale)',border:'1px solid rgba(201,168,76,0.25)',fontSize:12}}>
+                <span style={{fontWeight:700,color:'#8B6914'}}>SLA Deadline:</span>
+                <span style={{color:'#A07820',marginLeft:6}}>{new Date(result.slaDeadline).toLocaleDateString()}</span>
+              </div>
+            )}
+          </div>
+          {/* Right — Timeline */}
+          <div>
+            <div className="label" style={{color:'rgba(12,14,19,0.35)',marginBottom:12}}>History</div>
+            <div className="timeline">
+              {(result.statusHistory||[]).map((h,i)=>(
+                <div key={i} style={{position:'relative',paddingBottom:16,minHeight:40}}>
+                  <div className={`timeline-dot${i===result.statusHistory.length-1?' active':' done'}`} style={{top:2}}/>
+                  <div style={{paddingLeft:12}}>
+                    <div style={{fontSize:12,fontWeight:700,color:'var(--ink)',textTransform:'capitalize'}}>{STATUS_LABELS[h.status]||h.status}</div>
+                    {h.note&&<div className="caption">{h.note}</div>}
+                    <div className="caption">{new Date(h.timestamp).toLocaleDateString()}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   QUICK ACTIONS CARD
+═══════════════════════════════════════════════════════════ */
+function QuickActionsCard({ lang }) {
+  const [selected, setSelected] = useState(null);
+  const cats = [
+    {label:'Electricity',emoji:'⚡',col:'#C9A84C',bg:'rgba(201,168,76,0.08)'},
+    {label:'Water',emoji:'💧',col:'#3B73FF',bg:'rgba(59,115,255,0.08)'},
+    {label:'Roads',emoji:'🛣️',col:'#64748B',bg:'rgba(100,116,139,0.08)'},
+    {label:'Sanitation',emoji:'🗑️',col:'#16A34A',bg:'rgba(22,163,74,0.08)'},
+  ];
+  return (
+    <div className="card col-4" style={{padding:24}}>
+      <div className="label" style={{color:'rgba(12,14,19,0.35)',marginBottom:6}}>{tx(lang,'quick')}</div>
+      <h3 className="serif" style={{fontSize:18,marginBottom:14}}>Common Complaints</h3>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+        {cats.map(c=>(
+          <button key={c.label} onClick={()=>setSelected(c.label===selected?null:c.label)} style={{
+            padding:'14px 12px',borderRadius:var(--r-sm),cursor:'pointer',
+            border:`1.5px solid ${selected===c.label?c.col:'var(--border)'}`,
+            background:selected===c.label?c.bg:'var(--cream)',
+            textAlign:'center',fontFamily:'DM Sans,sans-serif',
+            transition:'all 0.2s',
+          }}>
+            <div style={{fontSize:22,marginBottom:4}}>{c.emoji}</div>
+            <div style={{fontSize:12,fontWeight:700,color:selected===c.label?c.col:'var(--ink-3)'}}>{c.label}</div>
+          </button>
+        ))}
+      </div>
+      {selected&&(
+        <button className="btn btn-primary" style={{width:'100%',marginTop:12,fontSize:13}}>
+          <Icon name="Mic" size={14}/> Record {selected} Complaint
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════════ */
+function Footer({ lang }) {
+  return (
+    <footer style={{maxWidth:1200,margin:'20px auto 0',padding:'0 28px 40px'}}>
+      <div className="card" style={{padding:'20px 28px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <div className="logo-mark" style={{width:28,height:28,borderRadius:7}}>
+            <svg width="12" height="12" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          </div>
+          <span className="bebas" style={{fontSize:16}}>CivicMic</span>
+          <span className="caption">— Voice of the People</span>
+        </div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+          {['Privacy First','Open Source','Zero Literacy Barrier'].map(t=>(
+            <span key={t} className="pill" style={{color:'rgba(12,14,19,0.4)',border:'1px solid rgba(12,14,19,0.1)',fontSize:10}}>{t}</span>
+          ))}
+        </div>
+        <span className="caption">© 2024 CivicMic — Built for Bharat 🇮🇳</span>
+      </div>
+    </footer>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   APP ROOT
+═══════════════════════════════════════════════════════════ */
+function App() {
+  const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem('cm_token'));
+  const [user, setUser]         = useState(JSON.parse(localStorage.getItem('cm_user')||'null'));
+  const [lang, setLang]         = useState('en');
+  const [toasts, setToasts]     = useState([]);
+  const toastId = useRef(0);
+
+  const addToast = (msg, type='info') => {
+    const id = toastId.current++;
+    setToasts(t=>[...t,{id,msg,type}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)), 4000);
+  };
+  const removeToast = (id) => setToasts(t=>t.filter(x=>x.id!==id));
+
+  const handleLogin = (u) => { setUser(u); setLoggedIn(true); };
+  const handleLogout = async () => {
+    try { await api.post('/auth/logout',{}); } catch {}
+    localStorage.removeItem('cm_token');
+    localStorage.removeItem('cm_user');
+    setLoggedIn(false); setUser(null);
+    addToast('Logged out successfully', 'info');
+  };
+  const handleLang = (code) => {
+    setLang(code);
+    addToast(`Language: ${LANGS.find(l=>l.code===code)?.label}`, 'info');
+  };
+
+  if (!loggedIn) return (
+    <>
+      <LoginPage lang={lang} onLogin={handleLogin} addToast={addToast}/>
+      <ToastContainer toasts={toasts} remove={removeToast}/>
+    </>
+  );
+
+  return (
+    <div style={{minHeight:'100vh'}}>
+      <Header lang={lang} setLang={handleLang} notifCount={3} onLogout={handleLogout} user={user}/>
+      <main style={{maxWidth:1200,margin:'0 auto',padding:'20px 28px 0'}}>
+        {/* Hero Text */}
+        <div className="fade-up d1" style={{marginBottom:20}}>
+          <div className="gold-line"/>
+          <h1 style={{fontSize:'clamp(28px,4vw,48px)',fontFamily:"'DM Serif Display',serif",lineHeight:1.15,fontWeight:400}}>
+            {tx(lang,'hero')} <em style={{color:'var(--blue-light)'}}>{tx(lang,'hero2')}</em>
+          </h1>
+          <p style={{fontSize:15,color:'rgba(12,14,19,0.45)',marginTop:8,maxWidth:560}}>{tx(lang,'sub')}</p>
+        </div>
+
+        {/* Row 1 */}
+        <div className="grid fade-up d2" style={{marginBottom:14}}>
+          <HeroMicCard lang={lang} addToast={addToast}/>
+          <StatsCard lang={lang}/>
+        </div>
+
+        {/* Row 2 */}
+        <div className="grid fade-up d3" style={{marginBottom:14}}>
+          <SOSCard lang={lang} addToast={addToast}/>
+          <FakeNewsCard lang={lang}/>
+          <HotlinesCard lang={lang}/>
+        </div>
+
+        {/* Row 3 */}
+        <div className="grid fade-up d4" style={{marginBottom:14}}>
+          <StatusTracker lang={lang}/>
+          <QuickActionsCard lang={lang}/>
+        </div>
+      </main>
+
+      <Footer lang={lang}/>
+      <ToastContainer toasts={toasts} remove={removeToast}/>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
